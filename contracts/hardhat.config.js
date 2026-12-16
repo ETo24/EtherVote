@@ -24,7 +24,11 @@ module.exports = {
     },
   },
   networks: {
-    hardhat: { chainId: 31337 },
+    // Local chain for tests. HH_INTERVAL_MINING=1 makes `npx hardhat node` also mine a block every
+    // second (like a real network) so "wait for N confirmations" works in browser end-to-end tests.
+    hardhat: process.env.HH_INTERVAL_MINING
+      ? { chainId: 31337, mining: { auto: true, interval: 1000 } }
+      : { chainId: 31337 },
   },
   mocha: { timeout: 60000 },
 };

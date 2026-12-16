@@ -82,7 +82,7 @@ export async function dashboard(_req, res) {
       { $sort: { "_id.day": 1 } },
     ]),
     BlockchainTransaction.aggregate([{ $group: { _id: "$status", n: { $sum: 1 } } }]),
-    AdminActivityLog.find().sort({ createdAt: -1 }).limit(15).lean(),
+    AdminActivityLog.find().sort({ createdAt: -1 }).limit(8).lean(),
     VerificationLog.aggregate([
       { $match: { target: "PRODUCTION" } },
       { $sort: { verifiedAt: -1 } },
