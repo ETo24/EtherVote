@@ -1,0 +1,17 @@
+{
+  "name": "ethervote-contracts",
+  "version": "2.0.0",
+  "private": true,
+  "description": "EtherVote 2.0 Solidity smart contract and automated tests",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "export-abi": "node scripts/export-abi.js"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^5.0.0",
+    "hardhat": "^2.30.0",
+    "solc": "^0.8.24"
+  }
+}
