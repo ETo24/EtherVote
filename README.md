@@ -2,7 +2,13 @@
 
 Blockchain voting with off-chain tampering detection. A voter app and a separate admin app (React), a shared Node.js/Express API, MongoDB Atlas, and a new Solidity contract on Ethereum Sepolia. Votes are cast with MetaMask and enforced by the contract. SHA-256 commitments of the off-chain records are anchored on-chain, so unauthorized edits to the database can be detected.
 
-> **Status:** the contract is deployed and source-verified on Sepolia at [`0x28cb7878Ba6B71221966B40328d542F561E945Ad`](https://sepolia.etherscan.io/address/0x28cb7878Ba6B71221966B40328d542F561E945Ad) (block 12356663). The code is tested locally: 44 contract tests, 39 backend tests against a real EVM node and MongoDB, and a browser end-to-end run of both apps. MongoDB Atlas and the three Vercel projects are not set up yet. Follow [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md); all real values are in [docs/DEPLOYMENT_RECORD.md](docs/DEPLOYMENT_RECORD.md).
+> **Status:** deployed on Ethereum Sepolia (testnet).
+> * Voter app: https://ethervote-voter.vercel.app
+> * Admin app: https://ethervote-admin.vercel.app
+> * API: https://ethervote-api.vercel.app ([health](https://ethervote-api.vercel.app/api/health))
+> * Contract: [`0x28cb7878Ba6B71221966B40328d542F561E945Ad`](https://sepolia.etherscan.io/address/0x28cb7878Ba6B71221966B40328d542F561E945Ad) (block 12356663, source-verified)
+>
+> The full voting and integrity flow has been tested locally (see [docs/TESTING.md](docs/TESTING.md)); the end-to-end run on Sepolia with real MetaMask is still to do. Deployment values: [docs/DEPLOYMENT_RECORD.md](docs/DEPLOYMENT_RECORD.md).
 
 ## Contents
 

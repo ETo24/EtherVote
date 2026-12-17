@@ -26,11 +26,11 @@ Checked on 2026-12-17 through the Blockscout Sepolia API: transaction status `su
 
 | Item | Value |
 |---|---|
-| Backend API URL | _not yet deployed_ |
-| Health check | `<API URL>/api/health` |
-| Voter app URL | _not yet deployed_ |
-| Admin app URL | _not yet deployed_ |
-| MongoDB Atlas cluster / database | _not yet created_ / `ethervote` |
+| Backend API URL | https://ethervote-api.vercel.app |
+| Health check | https://ethervote-api.vercel.app/api/health (checked 2026-12-17 15:57 UTC: `ok: true`, db connected, RPC chain 11155111, contract `0x28cb…45Ad`, synced to block 12357034) |
+| Voter app URL | https://ethervote-voter.vercel.app (loads, shows Sepolia and the contract, election list loaded from the API) |
+| Admin app URL | https://ethervote-admin.vercel.app (sign-in page loads; MetaMask sign-in not yet tested) |
+| MongoDB Atlas database | `ethervote` (connected, per health check) |
 
 ## Additional administrators
 

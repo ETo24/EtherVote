@@ -82,6 +82,6 @@ The owner does not need to run any of this: GitHub Actions runs the contract and
 | Two independent React apps, backend, MongoDB schema, new Solidity contract | Done (code) |
 | Contract rules, duplicate-vote rejection, tx validation, SHA-256 commitments, verification, tampering detection, logs, results from confirmed votes | Done and tested locally |
 | Contract deployed to Sepolia with real address and tx | Done: `0x28cb…45Ad`, block 12356663, verified (see DEPLOYMENT_RECORD.md) |
-| MongoDB Atlas connected | **Pending**: owner creates cluster |
-| Public URLs for voter app, admin app, API | **Pending**: owner imports into Vercel |
+| MongoDB Atlas connected | Done (API health check) |
+| Public URLs for voter app, admin app, API | Done: all three load (see DEPLOYMENT_RECORD.md) |
 | End-to-end on Sepolia with real MetaMask | **Pending** |
