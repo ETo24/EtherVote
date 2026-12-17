@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Alert } from "../components/ui.jsx";
 import { api } from "../lib/api.js";
+import { config } from "../lib/config.js";
 import { iface } from "../lib/contract.js";
 import { browserTimeZone, timeZones, toUnix, zonedInputToDate } from "../lib/time.js";
 import { useTx } from "../lib/tx.jsx";
@@ -60,6 +61,8 @@ export default function CreateElection() {
         },
         onConfirmed: async (r) => {
           for (const log of r.receipt.logs) {
+            // Smart-account wallets route the call through other contracts, which emit their own logs.
+            if (log.address.toLowerCase() !== config.contractAddress.toLowerCase()) continue;
             try {
               const p = iface.parseLog(log);
               if (p?.name === "ElectionCreated") electionId = Number(p.args.electionId);

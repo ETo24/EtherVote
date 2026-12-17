@@ -484,6 +484,32 @@ describe("EtherVote backend end-to-end", { skip }, () => {
     assert.equal(bad.headers["access-control-allow-origin"], undefined);
   });
 
+  test("smart-account transactions (sent via a wallet contract) are accepted by their EtherVote events", async () => {
+    // MetaMask Smart Accounts (EIP-7702) send the transaction to a DelegationManager, which then calls EtherVote.
+    const fa = JSON.parse(readFileSync(new URL("../../contracts/artifacts/contracts/test/TestForwarder.sol/TestForwarder.json", import.meta.url)));
+    const fwd = await new ContractFactory(fa.abi, fa.bytecode, owner).deploy();
+    await fwd.waitForDeployment();
+    const fwdAddr = await fwd.getAddress();
+    await confirm(await send(contract.connect(owner).addAdmin(fwdAddr)));
+
+    const t = await now();
+    const d = await draft("election", { title: "Via smart account", description: "Created through a wallet contract", category: "Test", timezone: "UTC" });
+    const data = contract.interface.encodeFunctionData("createElection", [d, t + 3600, t + 7200, 0]);
+    const hash = await send(fwd.forward(await contract.getAddress(), data));
+    const tx = await provider.getTransaction(hash);
+    assert.equal(tx.to.toLowerCase(), fwdAddr.toLowerCase());
+    const body = await confirm(hash);
+    assert.equal(body.function, "ElectionCreated");
+    assert.ok(body.events.some((e) => e.name === "ElectionCreated"));
+    const id = Number(body.events.find((e) => e.name === "ElectionCreated").args.electionId);
+    const e = await models.Election.findOne({ electionId: id });
+    assert.equal(e.title, "Via smart account");
+
+    // A wallet-contract transaction that never touches EtherVote is still rejected.
+    const other = await send(fwd.forward(owner.address, "0x"));
+    assert.equal((await api().post("/api/tx/confirm").send({ txHash: other })).status, 400);
+  });
+
   test("logout revokes the admin session", async () => {
     await api().post("/api/auth/logout").set("Authorization", `Bearer ${token}`);
     assert.equal((await api().get("/api/admin/me").set("Authorization", `Bearer ${token}`)).status, 401);
