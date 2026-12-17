@@ -14,11 +14,11 @@ All results below come from actual runs on 16–17 December 2026 in the developm
 
 Key cases from the specification: duplicate vote rejected; vote rejected in DRAFT/SCHEDULED/PAUSED/CLOSED, outside windows and in a non-open session; **a second session does not reset `hasVoted`**; the same wallet votes once in each of two elections; unregistered wallet rejected; commitment by a voter rejected; commitments append-only.
 
-## 2. Backend tests: 39 passing
+## 2. Backend tests: 40 passing
 
 * `backend/test/canonical.test.js` (7): key ordering, null/missing handling, integer/boolean normalization, NFC, record ordering and lower-casing, SHA-256 equality with Node `crypto`, order independence.
-* `backend/test/integration.test.js` (32), against a **real JSON-RPC node** and **real MongoDB**, with the contract deployed fresh each run:
-  * health, unauthenticated admin access (401)
+* `backend/test/integration.test.js` (33), against a **real JSON-RPC node** and **real MongoDB**, with the contract deployed fresh each run:
+  * health, unknown or malformed election/session ids return 404 (never a 500), unauthenticated admin access (401)
   * SIWE: non-admin 403, wrong domain/chain 401, valid sign-in, **replay rejected**, forged message rejected
   * election + 3 candidates + 2 sessions created via drafts and on-chain txs; metadata linked by hash; drafts hidden publicly
   * lifecycle only through the contract; vote confirmed from the receipt and stored; idempotent re-confirmation; **pending tx not stored**; **duplicate vote rejected on-chain**; **reverted tx stored as FAILED, never as a vote**; foreign-contract tx, malformed hash and `{ $gt: "" }` rejected
@@ -30,7 +30,7 @@ Key cases from the specification: duplicate vote rejected; vote rejected in DRAF
   * **real tampering**: direct edit of a production record in MongoDB → `TAMPERING_DETECTED` (fields `candidateId`, `timestamp`); new commitment refused (409); restored → verified
   * logs stored, filterable, CSV report
   * second session cannot be used for a second vote; registered-wallet election with address validation (dedupe, invalid), eligibility enforced, same wallet voted in two elections
-  * added admin signs in; removed admin loses API access; dashboard figures; close/finalize gives FINAL results; CORS allow-list; logout revokes session
+  * added admin signs in; confirming the removal transaction revokes that admin's session at once (401) and blocks a new sign-in; dashboard figures; close/finalize gives FINAL results; CORS allow-list; logout revokes session
 
 ## 3. Browser end-to-end test: passed
 

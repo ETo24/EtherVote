@@ -65,6 +65,9 @@ export async function isAdminOnChain(address) {
 export function clearAdminCache() {
   adminCache.clear();
 }
+export async function revokeSessionsOf(address) {
+  await AdminSession.updateMany({ address: address.toLowerCase(), revoked: false }, { $set: { revoked: true } });
+}
 
 export async function login({ message, signature, userAgent }) {
   if (typeof signature !== "string" || !/^0x[0-9a-fA-F]{130}$/.test(signature)) throw badRequest("Invalid signature format");

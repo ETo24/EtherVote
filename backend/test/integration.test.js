@@ -129,6 +129,13 @@ describe("EtherVote backend end-to-end", { skip }, () => {
     assert.equal(r.body.chain.rpcChainId, 31337);
   });
 
+  test("unknown or malformed ids return 404, never a server error", async () => {
+    for (const path of ["/api/elections/999/commitments", "/api/elections/999/results", "/api/elections/abc", "/api/sessions/abc", "/api/elections/0/commitments"]) {
+      const r = await api().get(path);
+      assert.equal(r.status, 404, `${path} -> ${r.status} ${JSON.stringify(r.body)}`);
+    }
+  });
+
   test("admin routes reject requests without a wallet session", async () => {
     const r = await api().get("/api/admin/dashboard");
     assert.equal(r.status, 401);
@@ -374,6 +381,10 @@ describe("EtherVote backend end-to-end", { skip }, () => {
     const fields = v.body.discrepancies.filter((d) => d.type === "FIELD_MODIFIED").map((d) => d.field).sort();
     assert.deepEqual(fields, ["candidateId", "timestamp"]);
 
+    // The results cross-check notices a changed candidate even though the total is unchanged
+    const res = await api().get(`/api/elections/${E.id}/results`);
+    assert.equal(res.body.offChainInSync, false);
+
     // Refuses to anchor a new commitment over tampered data
     const p = await authed("post", "/api/admin/integrity/prepare").send({ electionId: E.id });
     assert.equal(p.status, 409);
@@ -439,9 +450,13 @@ describe("EtherVote backend end-to-end", { skip }, () => {
     assert.equal(res.status, 200);
     const t2 = res.body.token;
     assert.equal((await api().get("/api/admin/me").set("Authorization", `Bearer ${t2}`)).status, 200);
+    // No manual cache clearing: confirming the removal transaction must end the session immediately.
     await confirm(await send(contract.connect(owner).removeAdmin(admin2.address)));
-    (await import("../src/services/authService.js")).clearAdminCache();
-    assert.equal((await api().get("/api/admin/me").set("Authorization", `Bearer ${t2}`)).status, 403);
+    // The removed admin's session is revoked (401), so the console signs them out.
+    assert.equal((await api().get("/api/admin/me").set("Authorization", `Bearer ${t2}`)).status, 401);
+    // ...and they cannot sign in again.
+    const again = await siweLogin(admin2.raw);
+    assert.equal(again.res.status, 403);
   });
 
   test("dashboard figures come from stored records", async () => {

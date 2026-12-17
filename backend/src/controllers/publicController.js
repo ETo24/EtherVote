@@ -17,6 +17,12 @@ import { badRequest, notFound } from "../utils/errors.js";
 import { num } from "../utils/format.js";
 
 const idParam = z.coerce.number().int().positive();
+/** Parses a numeric id from the URL. A malformed id (e.g. /elections/abc) is reported as "not found", not as a validation error. */
+function parseId(v, what) {
+  const r = idParam.safeParse(v);
+  if (!r.success) throw notFound(`${what} not found`);
+  return r.data;
+}
 const addressParam = z.string().regex(/^0x[0-9a-fA-F]{40}$/, "Invalid wallet address");
 
 export async function health(_req, res) {
@@ -78,7 +84,7 @@ export async function listElections(req, res) {
 
 export async function getElection(req, res) {
   await maybeSync();
-  const id = idParam.parse(req.params.id);
+  const id = parseId(req.params.id, "Election");
   const e = await Election.findOne({ electionId: id }).lean();
   if (!e) throw notFound("Election not found");
   const [candidates, sessions] = await Promise.all([
@@ -94,7 +100,7 @@ export async function getElection(req, res) {
 
 /** Results are read from the contract (authoritative) and cross-checked against MongoDB records. */
 export async function getResults(req, res) {
-  const id = idParam.parse(req.params.id);
+  const id = parseId(req.params.id, "Election");
   const { contract } = chain();
   const count = num(await contract.electionCount());
   if (id > count) throw notFound("Election not found on-chain");
@@ -122,13 +128,15 @@ export async function getResults(req, res) {
     };
   });
   const offTotal = offChain.reduce((s, o) => s + o.n, 0);
+  // In sync only if the total AND every candidate's count match (an edited candidateId keeps the total unchanged).
+  const perCandidateMatch = candidates.every((c) => c.offChainRecords === c.votes) && offChain.every((o) => candidates.some((c) => c.candidateId === o._id));
   res.json({
     electionId: id,
     status,
     resultType: status === "FINALIZED" ? "FINAL" : "PRELIMINARY",
     totalVotes: total,
     offChainRecordTotal: offTotal,
-    offChainInSync: offTotal === total,
+    offChainInSync: offTotal === total && perCandidateMatch,
     source: "Smart contract state (VoteCast-counted votes); off-chain counts shown for comparison only",
     candidates,
     readAt: new Date().toISOString(),
@@ -137,7 +145,7 @@ export async function getResults(req, res) {
 
 export async function getSession(req, res) {
   await maybeSync();
-  const id = idParam.parse(req.params.id);
+  const id = parseId(req.params.id, "Session");
   const s = await VotingSession.findOne({ sessionId: id }).lean();
   if (!s) throw notFound("Session not found");
   const [uniqueWallets, recent, failed, integrity] = await Promise.all([
@@ -162,7 +170,7 @@ export async function getSession(req, res) {
 }
 
 export async function getCommitments(req, res) {
-  const id = idParam.parse(req.params.id);
+  const id = parseId(req.params.id, "Election");
   res.json({ electionId: id, commitments: await listOnChainCommitments(id) });
 }
 

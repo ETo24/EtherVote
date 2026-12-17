@@ -22,8 +22,11 @@ export default function IntegrityPage() {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `ethervote-verification-report.${format}`;
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(a.href);
+      a.remove();
+      // Revoke later: revoking right after click() can cancel the download in Firefox and Safari.
+      setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
     } catch (ex) {
       setDlErr(ex.message);
     }
