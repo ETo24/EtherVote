@@ -14,8 +14,11 @@ export default function Results({ election: e }) {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `ethervote-election-${e.electionId}-results.json`;
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(a.href);
+    a.remove();
+    // Revoke later: revoking right after click() can cancel the download in Firefox and Safari.
+    setTimeout(() => URL.revokeObjectURL(a.href), 60_000);
   }
   return (
     <div className="space-y-4">
@@ -25,7 +28,7 @@ export default function Results({ election: e }) {
         <button className="btn-secondary btn-sm ml-auto" onClick={reload}>Refresh</button>
         <button className="btn-secondary btn-sm" onClick={download}>Download summary (JSON)</button>
       </div>
-      {!data.offChainInSync && <Alert kind="warning">Off-chain records ({data.offChainRecordTotal}) differ from the on-chain total ({data.totalVotes}). Run a sync; the on-chain count is authoritative.</Alert>}
+      {!data.offChainInSync && <Alert kind="warning">Off-chain records ({data.offChainRecordTotal}) do not match the on-chain counts ({data.totalVotes} votes). Run a sync, then an integrity verification if they still differ; the on-chain count is authoritative.</Alert>}
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="card p-5">
           <h2 className="mb-4 font-semibold">Votes by candidate</h2>

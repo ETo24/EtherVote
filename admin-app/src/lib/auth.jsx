@@ -4,7 +4,7 @@
  * checks isAdmin() on the smart contract and returns an opaque session token kept in sessionStorage.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { api, setAuthToken } from "./api.js";
+import { api, setAuthToken, setOnAuthRejected } from "./api.js";
 import { config } from "./config.js";
 import { explainError, readContract } from "./contract.js";
 import { useWallet } from "./wallet.jsx";
@@ -62,6 +62,15 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (session && w.account && w.account.toLowerCase() !== session.address.toLowerCase()) signOut();
   }, [w.account, session, signOut]);
+
+  // Any admin request rejected with 401/403 (session expired, or admin rights removed on-chain) signs out.
+  useEffect(() => {
+    setOnAuthRejected(() => {
+      signOut();
+      setError("Your administrator session ended or this wallet is no longer an administrator. Sign in again.");
+    });
+    return () => setOnAuthRejected(null);
+  }, [signOut]);
 
   useEffect(() => {
     if (!session) return;

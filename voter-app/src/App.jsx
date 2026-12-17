@@ -74,7 +74,7 @@ export default function App() {
           <span>
             Contract:{" "}
             {contractConfigured ? (
-              <a className="font-mono underline" href={`${config.explorerUrl}/address/${config.contractAddress}`} target="_blank" rel="noreferrer">
+              <a className="break-all font-mono underline" href={`${config.explorerUrl}/address/${config.contractAddress}`} target="_blank" rel="noreferrer">
                 {config.contractAddress}
               </a>
             ) : (

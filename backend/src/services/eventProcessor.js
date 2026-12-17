@@ -21,6 +21,17 @@ import {
 } from "../models/index.js";
 import { lower, num, plainArgs, toDate } from "../utils/format.js";
 import { logActivity } from "./activityLog.js";
+import { clearAdminCache, revokeSessionsOf } from "./authService.js";
+
+/**
+ * A wallet that lost its admin role must lose console access at once, on every server instance:
+ * its sessions are revoked in the database (checked on each request) and this instance's cache is cleared.
+ * The current on-chain role is checked first, so replaying an old removal never logs out a re-added admin.
+ */
+async function revokeIfNoLongerAdmin(account) {
+  clearAdminCache();
+  if (!(await chain().contract.isAdmin(account))) await revokeSessionsOf(account);
+}
 
 const ADMIN_EVENTS = new Set([
   "ElectionCreated",
@@ -235,12 +246,14 @@ const handlers = {
     return { actor: a.by, details: { account: lower(a.account) } };
   },
   async AdminRemoved(a) {
+    await revokeIfNoLongerAdmin(a.account);
     return { actor: a.by, details: { account: lower(a.account) } };
   },
   async OwnershipTransferStarted(a) {
     return { actor: a.previousOwner, details: { newOwner: lower(a.newOwner) } };
   },
   async OwnershipTransferred(a) {
+    if (a.previousOwner && !/^0x0{40}$/i.test(a.previousOwner)) await revokeIfNoLongerAdmin(a.previousOwner);
     return { actor: a.newOwner, details: { previousOwner: lower(a.previousOwner) } };
   },
 };

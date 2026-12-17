@@ -13,6 +13,12 @@ export function setAuthToken(t) {
   authToken = t;
 }
 
+// Called when the backend rejects the admin session (expired, or the wallet lost its admin role on-chain).
+let onAuthRejected = null;
+export function setOnAuthRejected(fn) {
+  onAuthRejected = fn;
+}
+
 export async function api(path, { method = "GET", body, raw = false, signal } = {}) {
   const headers = { Accept: "application/json" };
   if (body !== undefined) headers["Content-Type"] = "application/json";
@@ -24,10 +30,12 @@ export async function api(path, { method = "GET", body, raw = false, signal } = 
     if (err.name === "AbortError") throw err;
     throw new ApiError(0, "Cannot reach the EtherVote API. Check your connection or try again shortly.");
   }
+  if (raw && (res.status === 401 || res.status === 403) && authToken && path.startsWith("/admin")) onAuthRejected?.();
   if (raw) {
     if (!res.ok) throw new ApiError(res.status, `Request failed (${res.status})`);
     return res;
   }
+  if ((res.status === 401 || res.status === 403) && authToken && path.startsWith("/admin")) onAuthRejected?.();
   const data = await res.json().catch(() => ({}));
   if (!res.ok && res.status !== 202) throw new ApiError(res.status, data.error || `Request failed (${res.status})`, data.details);
   return data;

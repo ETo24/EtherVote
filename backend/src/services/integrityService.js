@@ -120,9 +120,16 @@ function commitmentToPlain(c) {
   };
 }
 
+/** Reads an election from the contract, or throws a 404 (instead of a contract revert / 500) if it does not exist. */
+async function onChainElection(contract, electionId) {
+  const count = num(await contract.electionCount());
+  if (!electionId || electionId > count) throw notFound("Election not found on-chain");
+  return contract.getElection(electionId);
+}
+
 export async function getOnChainCommitment(electionId, version) {
   const { contract } = chain();
-  const e = await contract.getElection(electionId);
+  const e = await onChainElection(contract, electionId);
   const count = num(e.commitmentCount);
   const v = version || count;
   if (!v || v > count) return null;
@@ -133,7 +140,7 @@ export async function getOnChainCommitment(electionId, version) {
 
 export async function listOnChainCommitments(electionId) {
   const { contract } = chain();
-  const e = await contract.getElection(electionId);
+  const e = await onChainElection(contract, electionId);
   const n = num(e.commitmentCount);
   const out = [];
   for (let v = 1; v <= n; v++) out.push(commitmentToPlain(await contract.getCommitment(electionId, v)));
