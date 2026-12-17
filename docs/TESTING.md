@@ -2,7 +2,7 @@
 
 All results below come from actual runs on 16–17 December 2026 in the development environment (Node.js 22, Hardhat 2.30 in-process EVM, MongoDB 7 in Docker, headless Chromium via Playwright). The same suites run in GitHub Actions on every push.
 
-**Not yet done** (needs the owner's wallet and accounts): deployment to Sepolia, tests against the Sepolia deployment, tests with the real MetaMask extension, and checks of the public production URLs. See "Acceptance status" at the end.
+**Not yet done** (needs the owner's accounts): tests against the Sepolia deployment, tests with the real MetaMask extension, and checks of the public production URLs. See "Acceptance status" at the end.
 
 ## 1. Smart-contract tests: 44 passing
 
@@ -81,7 +81,7 @@ The owner does not need to run any of this: GitHub Actions runs the contract and
 |---|---|
 | Two independent React apps, backend, MongoDB schema, new Solidity contract | Done (code) |
 | Contract rules, duplicate-vote rejection, tx validation, SHA-256 commitments, verification, tampering detection, logs, results from confirmed votes | Done and tested locally |
-| Contract deployed to Sepolia with real address and tx | **Pending**: owner deploys via Remix |
+| Contract deployed to Sepolia with real address and tx | Done: `0x28cb…45Ad`, block 12356663, verified (see DEPLOYMENT_RECORD.md) |
 | MongoDB Atlas connected | **Pending**: owner creates cluster |
 | Public URLs for voter app, admin app, API | **Pending**: owner imports into Vercel |
 | End-to-end on Sepolia with real MetaMask | **Pending** |
