@@ -37,3 +37,7 @@ Checked on 2026-12-17 through the Blockscout Sepolia API: transaction status `su
 | Address | Added in tx |
 |---|---|
 | | |
+
+## Post-deployment checks
+
+- 2026-12-17: after CORS_ORIGINS was set and the API redeployed, the owner reported signing in to the admin dashboard with MetaMask using the owner wallet, and the voter app's API error banner disappeared.

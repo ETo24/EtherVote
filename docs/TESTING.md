@@ -65,8 +65,8 @@ The owner does not need to run any of this: GitHub Actions runs the contract and
 
 ## Manual test checklist on Sepolia (to do after deployment)
 
-- [ ] `/api/health` ok, chain 11155111, db connected
-- [ ] Admin signs in with the real MetaMask; non-admin wallet refused
+- [x] `/api/health` ok, chain 11155111, db connected (2026-12-17)
+- [ ] Admin signs in with the real MetaMask (owner wallet signed in to the dashboard, 2026-12-17, reported by the owner); non-admin wallet refused (not yet checked)
 - [ ] Network-mismatch banner appears on another network and the switch button works
 - [ ] Create election, candidates, session; schedule; open; open session
 - [ ] Vote from two different wallets; reject one MetaMask prompt and confirm the app reports the rejection
@@ -84,4 +84,4 @@ The owner does not need to run any of this: GitHub Actions runs the contract and
 | Contract deployed to Sepolia with real address and tx | Done: `0x28cb…45Ad`, block 12356663, verified (see DEPLOYMENT_RECORD.md) |
 | MongoDB Atlas connected | Done (API health check) |
 | Public URLs for voter app, admin app, API | Done: all three load (see DEPLOYMENT_RECORD.md) |
-| End-to-end on Sepolia with real MetaMask | **Pending** |
+| End-to-end on Sepolia with real MetaMask | **In progress**: owner admin sign-in works; test election not yet recorded |
